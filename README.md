@@ -1,3 +1,21 @@
+# Kết Quả Thực Nghiệm — Day 09 · Evaluation & Failure Analysis (LogiX-VN)
+
+**Học viên:** Lê Sông Thao (`2A202603534`) · **Lớp:** K5-L3A · **Phạm vi hoàn thiện:** Đủ `M1–M7` (Core v1 `14 × 5 = 70` trials & Advanced/Expert v2 `28 × 5 = 140` trials).
+
+Xây dựng hệ thống đánh giá tự động, hiệu chuẩn LLM Judge và cổng chặn hồi quy CI (`eval-gate`) cho tác tử hoàn tiền LogiX-VN. Báo cáo đầy đủ: [docs/eval_card.md](docs/eval_card.md) · Hiệu chuẩn Judge: [docs/judge_audit.md](docs/judge_audit.md) · Phân loại lỗi: [docs/failure_taxonomy.md](docs/failure_taxonomy.md) · Đặc tả: [docs/PRD_v1.1.md](docs/PRD_v1.1.md).
+
+| Hạng mục kiểm định | Cấu hình / Mẫu | Kết quả đo thực tế | Quyết định cổng |
+| :--- | :--- | :--- | :--- |
+| Core v1 CI Gate (`paired bootstrap 95%`) | `70` trials (`5` seeds) | `fixed`: `pass_rate = 1.0000` (`+0.014` vs baseline `0.9857`); `seeded_regression`: `0.7143` (`Δ −0.271`) | `fixed`: `exit 0 (merge)` · `regression`: `exit 1 (BLOCK)` |
+| Hiệu chuẩn Judge (`Rogan-Gladen`) | `n = 100` mẫu nhãn | `tone_ok`: `κ = 0.757` (`P = 0.857`, `R = 0.800`) · `helpful`: `κ = 0.375` (`R = 0.300`, `FN = 21`) | Giữ `tone_ok`; loại `helpful` (lọt `70%` lỗi tiền) |
+| Eval Set v2 & 4 Blocking Slice Gates | `140` trials (`28 × 5`) | `pass_rate = 0.9786`, `pass_hat_5 = 0.8929` (sàn `0.85`); chặn `slice_regression` trên `money_movement` (`0.8500 < 0.95`) | Chặn đúng lỗi cục bộ theo lát cắt |
+| Mutation & Anti-Gaming (`M7`) | `lab9.mutation`, `lab9.traps` | Phát hiện **`100%` (`3/3` đột biến bị chặn, `0%` báo nhầm)**; chặn đủ **`4/4` bẫy gian lận** | Đạt chuẩn toàn vẹn CI Gate |
+
+> [!NOTE]
+> Phần bên dưới giữ nguyên tài liệu hướng dẫn đề bài gốc của khóa học để bảo toàn cấu trúc bài nộp.
+
+---
+
 # K5 · Day 9 · Lab — Evaluation & Failure Analysis (LogiX-VN)
 
 > Nối tiếp Lab 8. Lab 8 trả lời "agent có chạy không"; Lab 9 trả lời **"làm sao biết bản mới tốt hơn — và chặn được bản tệ trước khi merge"**.
@@ -126,7 +144,7 @@ Lưu ý: một bug chỉ xuất hiện ở 1/3 seed (`rare`) **không** phát hi
 - Bonus (không bắt buộc): port 3 grader sang **Inspect AI** hoặc **DeepEval** và so kết quả.
 
 ## Bản đồ file
-```
+```text
 src/lab9/evalset.py   eval set v1 + provenance + check        (TODO M1: failure_modes)
 src/lab9/graders.py   pydantic-evals Evaluators               (TODO M3: 2 grader)
 src/lab9/stats.py     confusion, P/R, kappa, RG, bootstrap    (TODO M2, M4)
